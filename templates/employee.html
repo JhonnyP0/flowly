@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Moje zadania{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Moje zadania</h1>
+    <a class="btn ghost" href="{{ url_for('queue') }}">Kolejka ({{ queue_count }})</a>
+</div>
+
+<div class="stack">
+{% for t in open_tasks %}
+    <article class="glass task">
+        <div class="task-head">
+            <h3>{{ t.title }}</h3>
+            <span class="badge {{ t.status }}">{{ status_names[t.status] }}</span>
+        </div>
+        {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+        {% if t.status == 'problem' %}<div class="note">{{ t.problem_note }}</div>{% endif %}
+
+        <div class="times">
+            <span>Dodane: <strong>{{ short_time(t.created_at) }}</strong></span>
+            {% if t.started_at %}
+                <span>W pracy od: <strong>{{ duration(t.started_at) }}</strong></span>
+            {% else %}
+                <span>Czeka od: <strong>{{ duration(t.created_at) }}</strong></span>
+            {% endif %}
+            <span class="{{ 'overdue' if is_overdue(t) }}">Termin: <strong>{{ short_time(t.due_at) }}</strong></span>
+        </div>
+
+        {# Przyciski zależą od statusu – pokazujemy tylko te ruchy, które mają sens #}
+        <div class="actions row">
+            {% if t.status == 'todo' %}
+                <form method="post" action="{{ url_for('start_task', task_id=t.id) }}">
+                    <button class="btn small" type="submit">Rozpocznij</button>
+                </form>
+            {% endif %}
+
+            {% if t.status == 'problem' %}
+                <form method="post" action="{{ url_for('start_task', task_id=t.id) }}">
+                    <button class="btn small" type="submit">Problem rozwiązany – wracam do pracy</button>
+                </form>
+            {% endif %}
+
+            {% if t.status in ('in_progress', 'problem') %}
+                <form method="post" action="{{ url_for('finish_task', task_id=t.id) }}">
+                    <button class="btn small" type="submit">Zakończ</button>
+                </form>
+            {% endif %}
+
+            {% if t.status == 'in_progress' %}
+                {# <details> rozwija formularz bez żadnego JavaScriptu #}
+                <details>
+                    <summary class="btn ghost small">Zgłoś problem</summary>
+                    <form class="row" method="post" action="{{ url_for('report_problem', task_id=t.id) }}">
+                        <input name="note" placeholder="Co blokuje zadanie?" required maxlength="300" aria-label="Opis problemu">
+                        <button class="btn danger small" type="submit">Wyślij</button>
+                    </form>
+                </details>
+            {% endif %}
+        </div>
+    </article>
+{% else %}
+    <div class="glass card">
+        <p>Nie masz otwartych zadań. Zajrzyj do <a href="{{ url_for('queue') }}">kolejki</a>.</p>
+    </div>
+{% endfor %}
+</div>
+
+{% if done_tasks %}
+<section class="glass card" style="margin-top: 28px">
+    <h2>Ostatnio zakończone</h2>
+    <table>
+        <thead><tr><th>Zadanie</th><th>Zakończone</th><th>Czas pracy</th></tr></thead>
+        <tbody>
+        {% for t in done_tasks %}
+            <tr>
+                <td>{{ t.title }}</td>
+                <td>{{ short_time(t.finished_at) }}</td>
+                <td>{{ duration(t.started_at, t.finished_at) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% endblock %}

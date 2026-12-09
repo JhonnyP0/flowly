@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"          # aplikacja będzie pod http://localhost:8000
+    environment:
+      FLOWLY_DB: /data/flowly.db
+      TZ: Europe/Warsaw      # czas w aplikacji = czas polski
+      # Wartość brana z pliku .env. Jeśli jej brak, compose przerwie start z tym komunikatem.
+      FLOWLY_SECRET_KEY: ${FLOWLY_SECRET_KEY:?Ustaw FLOWLY_SECRET_KEY w pliku .env}
+    volumes:
+      - flowly-data:/data    # baza żyje w wolumenie – przetrwa restart i przebudowę kontenera
+    restart: unless-stopped
+
+volumes:
+  flowly-data:

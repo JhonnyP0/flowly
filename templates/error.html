@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Błąd{% endblock %}
+
+{% block content %}
+<div class="glass card">
+    <h1>Ups</h1>
+    <p>{{ message }}</p>
+    <a class="btn ghost" href="{{ url_for('index') }}">Wróć na stronę główną</a>
+</div>
+{% endblock %}

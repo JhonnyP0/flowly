@@ -1,0 +1,9 @@
+.env
+*.db
+__pycache__/
+.git
+.venv
+.DS_Store
+NAUKA.md
+nauka_flowly.md
+readme_flowly.md

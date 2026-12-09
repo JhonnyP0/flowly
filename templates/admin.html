@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Konfiguracja{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Konfiguracja</h1>
+    <p class="muted">Stanowiska i konta, z których korzysta szef.</p>
+</div>
+
+<div class="grid even">
+
+    {# ---------- Stanowiska ---------- #}
+    <section class="glass card">
+        <h2>Stanowiska</h2>
+        <form class="row" method="post" action="{{ url_for('add_position') }}">
+            <input name="name" placeholder="np. HR, Finanse, IT" required aria-label="Nazwa stanowiska">
+            <button class="btn small" type="submit">Dodaj</button>
+        </form>
+
+        <table>
+            <thead><tr><th>Nazwa</th><th>Osób</th><th></th></tr></thead>
+            <tbody>
+            {% for p in positions %}
+                <tr>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.people }}</td>
+                    <td>
+                        <form class="inline" method="post" action="{{ url_for('delete_position', position_id=p.id) }}"
+                              onsubmit="return confirm('Usunąć to stanowisko?')">
+                            <button class="btn ghost small" type="submit">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">Brak stanowisk – dodaj pierwsze.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {# ---------- Nowe konto ---------- #}
+    <section class="glass card">
+        <h2>Nowe konto</h2>
+        <form method="post" action="{{ url_for('admin_add_user') }}">
+            <label for="full_name">Imię i nazwisko</label>
+            <input id="full_name" name="full_name" required>
+
+            <label for="username">Login</label>
+            <input id="username" name="username" required autocomplete="off">
+
+            <label for="password">Hasło (min. 8 znaków)</label>
+            <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+
+            <label for="role">Rola</label>
+            <select id="role" name="role">
+                <option value="boss">Szef</option>
+                <option value="employee">Pracownik</option>
+                <option value="admin">Administrator</option>
+            </select>
+
+            <label for="position_id">Stanowisko</label>
+            <select id="position_id" name="position_id">
+                <option value="">— brak —</option>
+                {% for p in positions %}
+                    <option value="{{ p.id }}">{{ p.name }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="btn" type="submit" style="margin-top: 18px">Utwórz konto</button>
+        </form>
+    </section>
+</div>
+
+{# ---------- Lista kont ---------- #}
+<section class="glass card" style="margin-top: 20px">
+    <h2>Konta</h2>
+    <table>
+        <thead><tr><th>Imię i nazwisko</th><th>Login</th><th>Rola</th><th>Stanowisko</th><th></th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u.full_name }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ role_names[u.role] }}</td>
+                <td>{{ u.position or '—' }}</td>
+                <td>
+                    {% if u.id != g.user.id %}
+                    <form class="inline" method="post" action="{{ url_for('delete_user', user_id=u.id) }}"
+                          onsubmit="return confirm('Usunąć to konto?')">
+                        <button class="btn ghost small" type="submit">Usuń</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

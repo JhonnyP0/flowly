@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Kolejka{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Kolejka</h1>
+    <p class="muted">Zadania, które czekają, aż ktoś je weźmie. Najstarsze na górze.</p>
+</div>
+
+<section class="glass card">
+    <table>
+        <thead>
+            <tr><th>Zadanie</th><th>Dodał</th><th>Czeka od</th><th>Termin</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for t in tasks %}
+            <tr>
+                <td>
+                    <strong>{{ t.title }}</strong>
+                    {% if t.description %}<div class="muted">{{ t.description }}</div>{% endif %}
+                </td>
+                <td>{{ t.author }}</td>
+                <td class="nowrap">{{ duration(t.created_at) }}</td>
+                <td class="nowrap {{ 'overdue' if is_overdue(t) }}">{{ short_time(t.due_at) }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('take_task', task_id=t.id) }}">
+                        <button class="btn small" type="submit">Biorę</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="muted">Kolejka jest pusta.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

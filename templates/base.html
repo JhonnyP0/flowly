@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flowly{% endblock %} – Flowly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    {% if g.user %}
+    <header class="topbar">
+        <div class="glass">
+            <a class="brand" href="{{ url_for('index') }}">Flow<span>ly</span></a>
+
+            {# Linki w menu zależą od roli zalogowanej osoby #}
+            <nav class="menu">
+                {% if g.user.role == 'admin' %}
+                    <a href="{{ url_for('admin_panel') }}">Konfiguracja</a>
+                {% elif g.user.role == 'boss' %}
+                    <a href="{{ url_for('boss_panel') }}">Zadania</a>
+                    <a href="{{ url_for('boss_employees') }}">Pracownicy</a>
+                {% else %}
+                    <a href="{{ url_for('employee_panel') }}">Moje zadania</a>
+                    <a href="{{ url_for('queue') }}">Kolejka</a>
+                {% endif %}
+            </nav>
+
+            <span class="who"><strong>{{ g.user.full_name }}</strong> · {{ role_names[g.user.role] }}</span>
+            <form action="{{ url_for('logout') }}" method="post">
+                <button class="btn ghost small" type="submit">Wyloguj</button>
+            </form>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="wrap">
+        {# Komunikaty z flash() – np. „Zapisano” albo „Błędne hasło” #}
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Zadania{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Zadania</h1>
+    <p class="muted">Kliknij kafelek, żeby pokazać tylko zadania w danym statusie.</p>
+</div>
+
+{# Kafelki: liczba zadań w każdym statusie. Kliknięcie = filtr ?status=... #}
+<div class="stats">
+    <a class="glass stat {{ 'on' if not current }}" href="{{ url_for('boss_panel') }}">
+        <b>{{ counts.values() | sum }}</b><span>Wszystkie</span>
+    </a>
+    {% for key, name in status_names.items() %}
+        <a class="glass stat {{ 'on' if current == key }}" href="{{ url_for('boss_panel', status=key) }}">
+            <b>{{ counts[key] }}</b><span>{{ name }}</span>
+        </a>
+    {% endfor %}
+</div>
+
+<div class="grid">
+
+    {# ---------- Lista zadań ---------- #}
+    <section class="glass card">
+        <h2>Lista</h2>
+        <table>
+            <thead>
+                <tr><th>Zadanie</th><th>Status</th><th>Pracownik</th><th>Nieruszone</th><th>W pracy</th><th>Termin</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for t in tasks %}
+                <tr>
+                    <td>
+                        <strong>{{ t.title }}</strong>
+                        {% if t.description %}<div class="muted">{{ t.description }}</div>{% endif %}
+                        {% if t.status == 'problem' %}<div class="note">{{ t.problem_note }}</div>{% endif %}
+                    </td>
+                    <td><span class="badge {{ t.status }}">{{ status_names[t.status] }}</span></td>
+                    <td>{{ t.employee or '—' }}</td>
+                    {# Nieruszone = od dodania do rozpoczęcia (albo do teraz, jeśli jeszcze nie zaczęte) #}
+                    <td class="nowrap">{{ duration(t.created_at, t.started_at) }}</td>
+                    {# W pracy = od rozpoczęcia do zakończenia (albo do teraz) #}
+                    <td class="nowrap">{{ duration(t.started_at, t.finished_at) }}</td>
+                    <td class="nowrap {{ 'overdue' if is_overdue(t) }}">{{ short_time(t.due_at) }}</td>
+                    <td>
+                        <form class="inline" method="post" action="{{ url_for('delete_task', task_id=t.id) }}"
+                              onsubmit="return confirm('Usunąć to zadanie?')">
+                            <button class="btn ghost small" type="submit">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="muted">Brak zadań.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {# ---------- Nowe zadanie ---------- #}
+    <section class="glass card">
+        <h2>Nowe zadanie</h2>
+        <form method="post" action="{{ url_for('add_task') }}">
+            <label for="title">Tytuł</label>
+            <input id="title" name="title" required maxlength="120">
+
+            <label for="description">Opis</label>
+            <textarea id="description" name="description"></textarea>
+
+            <label for="assigned_to">Dla kogo</label>
+            <select id="assigned_to" name="assigned_to">
+                <option value="queue">Do kolejki (pracownicy biorą sami)</option>
+                {% for e in employees %}
+                    <option value="{{ e.id }}">{{ e.full_name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="due_at">Termin zakończenia (opcjonalnie)</label>
+            <input id="due_at" name="due_at" type="datetime-local">
+
+            <button class="btn" type="submit" style="margin-top: 18px">Dodaj zadanie</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

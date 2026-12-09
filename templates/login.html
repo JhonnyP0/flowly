@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Logowanie{% endblock %}
+
+{% block content %}
+<div class="glass login">
+    <h1>Flow<span style="color: var(--accent)">ly</span></h1>
+    <p class="muted">Zaloguj się, żeby zobaczyć swoje zadania.</p>
+
+    <form method="post">
+        <label for="username">Login</label>
+        <input id="username" name="username" required autofocus autocomplete="username">
+
+        <label for="password">Hasło</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+
+        <button class="btn" type="submit">Zaloguj</button>
+    </form>
+</div>
+{% endblock %}
