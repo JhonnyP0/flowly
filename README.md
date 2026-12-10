@@ -45,6 +45,17 @@ Pages are rendered on the server, every action is a plain HTML form – the app 
 - **Secure basics** – hashed passwords, parameterized SQL queries, `SameSite` session cookies, session reset on login, logout via POST.
 - **Container ready** – non-root Docker image, database kept in a named volume, secrets in `.env`.
 
+## Live demo
+
+https://flowly.janpach.com
+
+| Role | Login | Password |
+|---|---|---|
+| Manager | `szef-demo` | `demo1234` |
+| Employee | `pracownik-demo` | `demo1234` |
+
+Demo data is reset every night, so feel free to click around – add, start, finish or delete tasks.
+
 ## Running locally
 
 ```bash
@@ -53,6 +64,7 @@ cd flowly
 cp .env.example .env            # put a random FLOWLY_SECRET_KEY inside
 docker compose up --build -d
 docker compose run --rm web python init_db.py    # first run: database + admin account
+docker compose run --rm web python seed_demo.py  # optional: demo accounts and sample tasks
 ```
 
 The app runs at http://localhost:8000.
